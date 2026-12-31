@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FiGHT · SPARQL Playground</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/turtle/turtle.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/sparql/sparql.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/javascript/javascript.js"></script>
+  <script defer src="sparql.js"></script>
+  <style>
+    :root {
+      --ink: #192334;
+      --muted: #627083;
+      --line: #dce1e8;
+      --accent: #c94b10;
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #f4f6f9;
+      color: var(--ink);
+      font: 14px/1.5 system-ui, sans-serif;
+      height: 100vh;
+      height: 100dvh;
+      min-height: 700px;
+      display: flex;
+      flex-direction: column;
+    }
+    svg {
+      width: 18px;
+      height: 18px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex: none;
+    }
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: inherit;
+      background: transparent;
+      border: 0;
+      border-radius: 6px;
+      cursor: pointer;
+      font: 550 13px/1.4 system-ui, sans-serif;
+      padding: 7px;
+    }
+    button:hover { background: #eff2f6; color: var(--ink); }
+    button:disabled { opacity: .55; cursor: default; }
+    button:focus-visible { outline: 2px solid #3374bc; outline-offset: -2px; }
+    header, .bar, h1, h2, #graph-status, .info {
+      display: flex;
+      align-items: center;
+    }
+    header {
+      padding: 0 24px;
+      height: 70px;
+      gap: 12px;
+      background: white;
+      border-bottom: 1px solid var(--line);
+    }
+    h1 { margin: 0 auto 0 0; gap: 10px; font-size: 22px; letter-spacing: -.8px; }
+    h1 svg { color: #e55a16; width: 34px; height: 34px; stroke-width: 2.2; }
+    h1 span {
+      margin-left: 6px;
+      padding-left: 16px;
+      border-left: 1px solid var(--line);
+      font-size: 17px;
+      font-weight: 550;
+      letter-spacing: -.35px;
+    }
+    #graph-status { gap: 8px; color: var(--muted); font-size: 13px; margin-right: 10px; }
+    #graph-status::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #98a2b3;
+    }
+    #graph-status.ready::before { background: #139567; box-shadow: 0 0 0 3px #e1f6ee; }
+    header button { border: 1px solid var(--line); padding: 0 15px; height: 38px; }
+    header button svg { width: 16px; }
+    #run { background: var(--accent); color: white; border-color: transparent; min-width: 122px; }
+    #run:hover { background: #b13c05; }
+    #run svg { fill: currentColor; stroke: none; }
+    #run .stop, #run.running .play { display: none; }
+    #run.running .stop { display: block; }
+    main {
+      flex: 1;
+      min-height: 0;
+      padding: 20px 24px 24px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: 18px;
+    }
+    section {
+      display: flex;
+      flex-direction: column;
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      box-shadow: 0 1px 3px #172a4508;
+      overflow: hidden;
+    }
+    section:fullscreen { border: none; border-radius: 0; }
+    .bar {
+      flex: none;
+      height: 52px;
+      padding: 0 12px 0 18px;
+      color: var(--muted);
+      border-bottom: 1px solid #e6e9ef;
+    }
+    h2 { gap: 9px; font-size: 15px; font-weight: 650; letter-spacing: -.2px; margin-right: auto; color: var(--ink); }
+    h2 svg { color: var(--accent); }
+    .file { font: 12px var(--mono); }
+    .info { gap: 8px; font-size: 12px; font-variant-numeric: tabular-nums; }
+    .expand { margin-left: 12px; }
+    .bar button svg { width: 16px; height: 16px; }
+    #examples {
+      display: flex;
+      flex: none;
+      gap: 20px;
+      padding: 0 18px;
+      border-bottom: 1px solid #e6e9ef;
+      overflow-x: auto;
+    }
+    #examples button {
+      flex: none;
+      gap: 4px;
+      height: 42px;
+      border-radius: 0;
+      padding: 2px 2px 0;
+      border-bottom: 2px solid transparent;
+      color: var(--muted);
+    }
+    #examples button:hover { color: var(--ink); background: transparent; }
+    #examples [aria-pressed="true"] { color: var(--accent); border-color: currentColor; }
+    .editor, #results { flex: 1; min-height: 0; }
+    .CodeMirror { height: 100%; color: #233248; font: 13px/1.62 var(--mono); }
+    .CodeMirror-lines { padding: 13px 0; }
+    .CodeMirror pre.CodeMirror-line, .CodeMirror pre.CodeMirror-line-like { padding: 0 14px; }
+    .CodeMirror-gutters { background: #fbfcfe; border-right: 1px solid #edf0f4; }
+    .CodeMirror-linenumber { color: #8491a4; padding: 0 10px; }
+    .cm-s-default .cm-keyword, .cm-s-default .cm-meta { color: #8140ad; font-weight: 600; }
+    .cm-s-default .cm-atom, .cm-s-default .cm-string { color: #08775b; }
+    .cm-s-default .cm-property, .cm-s-default .cm-variable-3, .cm-s-default .cm-variable { color: #2456a6; }
+    .cm-s-default .cm-variable-2 { color: #b24211; white-space: nowrap; }
+    .cm-s-default .cm-comment { color: var(--muted); }
+    #results { overflow: auto; }
+    table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 13px; }
+    th, td {
+      padding: 13px 18px;
+      text-align: left;
+      vertical-align: top;
+      border-bottom: 1px solid #e8ebf0;
+      min-width: 110px;
+    }
+    th { position: sticky; top: 0; white-space: nowrap; font: 600 13px var(--mono); background: #f7f9fc; color: #48566c; }
+    td { white-space: pre-wrap; overflow-wrap: break-word; max-width: 46ch; }
+    tbody tr:hover { background: #fafbfd; }
+    #results p { color: var(--muted); padding: 16px 18px; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+    #results .error { color: #ab2d20; font: 13px/1.6 var(--mono); }
+    @media (max-width: 1060px) {
+      #examples { gap: 12px; }
+      th, td { min-width: 90px; padding: 11px; }
+    }
+    @media (max-width: 850px) {
+      body { height: auto; }
+      header { position: sticky; top: 0; z-index: 10; padding: 0 12px; height: 60px; gap: 8px; }
+      #graph-status { display: none; }
+      main { grid-template-columns: 1fr; grid-template-rows: 300px 370px 300px 320px; gap: 12px; padding: 12px; }
+    }
+    @media (max-width: 560px) {
+      h1 { font-size: 18px; line-height: 1.1; display: grid; grid-template-columns: auto 1fr; gap: 2px 7px; }
+      h1 svg { grid-row: span 2; width: 28px; height: 28px; }
+      h1 span { font-size: 11px; letter-spacing: 0; border: 0; margin: 0; padding: 0; }
+      header button { padding: 0 10px; }
+      #run { min-width: 105px; }
+      #reset span { display: none; }
+      .bar { padding: 0 8px 0 12px; }
+      .expand { margin-left: 4px; }
+      .file { font-size: 11px; }
+      .CodeMirror { font-size: 12px; }
+    }
+    @media (max-width: 470px), (min-width: 851px) and (max-width: 970px) {
+      #examples { padding: 0 10px; gap: 6px; justify-content: space-between; }
+      #examples button { font-size: 12px; padding-inline: 0; }
+      #examples span { display: none; }
+      th, td { min-width: 72px; padding: 10px 6px; font-size: 12px; }
+      th { font-size: 11px; }
+    }
+    @media (max-width: 355px) {
+      #examples { padding: 0 6px; }
+      #examples button { font-size: 11px; }
+      th, td { min-width: 0; padding: 9px 5px; font-size: 11px; }
+      th { font-size: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>
+      <svg viewBox="0 0 36 36" aria-hidden="true">
+        <path d="M18 5 5 13l4 15 16 2 6-16L18 5v13L5 13m4 15 9-10 7 12m-7-12 13-4"/>
+        <g fill="currentColor">
+          <circle cx="18" cy="5" r="3"/><circle cx="5" cy="13" r="3"/>
+          <circle cx="9" cy="28" r="3"/><circle cx="25" cy="30" r="3"/>
+          <circle cx="31" cy="14" r="3"/><circle cx="18" cy="18" r="3.6"/>
+        </g>
+      </svg>
+      FiGHT <span>SPARQL Playground</span>
+    </h1>
+    <span id="graph-status">Loading graph…</span>
+    <button id="reset" disabled aria-label="Reset RDF and current query" title="Reset RDF and current query">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg>
+      <span>Reset</span>
+    </button>
+    <button id="run" disabled title="Run query (Ctrl or Cmd + Enter)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="play" d="M5 3 21 12 5 21Z"/><rect class="stop" x="5" y="5" width="14" height="14" rx="1"/></svg>
+      <span>Run query</span>
+    </button>
+  </header>
+  <main>
+    <section>
+      <div class="bar">
+        <h2><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8.5" ry="3.5"/><path d="M3.5 5v14a8.5 3.5 0 0 0 17 0V5M3.5 12a8.5 3.5 0 0 0 17 0"/></svg>RDF input</h2>
+        <span class="file">fight-graph.ttl</span>
+      </div>
+      <div id="rdf-input" class="editor"></div>
+    </section>
+    <section>
+      <div class="bar">
+        <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 6-6 6 6 6m10-12 6 6-6 6m-3-15-4 18"/></svg>SPARQL query</h2>
+        <span id="query-file" class="file"></span>
+      </div>
+      <div id="examples" role="group" aria-label="Query examples">
+        <button data-file="scope.rq" title="CQ1 · Assets, detection components and mitigations by segment">Scope</button>
+        <button data-file="conditions.rq" title="CQ2 · O-RAN techniques with all six fields">Conditions</button>
+        <button data-file="reverse.rq" title="CQ3 · Techniques and segments recommending FGM5509">Reverse<span>lookup</span></button>
+        <button data-file="gap.rq" title="CQ4 · Detection guidance without mitigation guidance">Gaps</button>
+        <button data-file="repeated.rq" title="CQ5 · Multiple statements for the same mitigation">Repeated</button>
+      </div>
+      <div id="query-string" class="editor"></div>
+    </section>
+    <section>
+      <div class="bar">
+        <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3H7q-2 0-2 2v4q0 3-3 3 3 0 3 3v4q0 2 2 2h2m6-18h2q2 0 2 2v4q0 3 3 3-3 0-3 3v4q0 2-2 2h-2"/></svg>JSON output</h2>
+        <button id="copy" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4q0-2-2-2H4Q2 2 2 4v9q0 2 2 2h1"/></svg><span>Copy JSON</span></button>
+      </div>
+      <div id="output" class="editor"></div>
+    </section>
+    <section>
+      <div class="bar">
+        <h2><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="18" rx="2"/><path d="M2 9h20M2 15h20M9 9v12"/></svg>Results</h2>
+        <span class="info" id="summary" role="status"></span>
+      </div>
+      <div id="results" tabindex="0"><p>Loading playground…</p></div>
+    </section>
+  </main>
+  <template id="expand">
+    <button class="expand">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg>
+    </button>
+  </template>
+</body>
+</html>

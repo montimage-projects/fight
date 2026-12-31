@@ -1,0 +1,7 @@
+PREFIX fg: <https://example.org/fight/ontology#>
+PREFIX data: <https://example.org/fight/data/>
+SELECT DISTINCT ?id ?segment WHERE {
+ ?t fg:hasAddendum ?a . ?t fg:identifier ?id .
+ ?a fg:inSegment/fg:name ?segment .
+ ?a fg:hasRecommendedMitigation data:FGM5509 .
+} ORDER BY ?id ?segment

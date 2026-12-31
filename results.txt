@@ -1,0 +1,88 @@
+conforms True violations 0
+conforms False violations 3
+triples 24167
+http://www.w3.org/2002/07/owl#Class 25
+http://www.w3.org/2002/07/owl#ObjectProperty 25
+http://www.w3.org/2002/07/owl#DatatypeProperty 20
+Addendum 56
+ArchitectureSegment 15
+Campaign 2
+CaseStudy 0
+CatalogEntry 487
+Condition 299
+CriticalAsset 394
+DataComponent 120
+DataSource 49
+DetectionGuidance 508
+EvidenceStatus 7
+Matrix 1
+Mitigation 92
+MitigationGuidance 600
+Platform 103
+ProcedureExample 273
+Reference 642
+Software 16
+SubTechnique 97
+Tactic 15
+Technique 183
+TechniqueContext 239
+TechniqueUse 119
+TechniqueUser 28
+ThreatGroup 10
+addenda per record Counter({0: 140, 1: 35, 2: 5, 3: 2, 5: 1})
+status Counter({'Theoretical': 111, 'Observed': 49, 'Proof Of Concept': 18, 'Observed In 4G And Expected To Be Observed In 5G': 1, 'POC': 1, 'Observed In Enterprise': 1, 'Observed In 4G; Possible In 5G': 1, 'Observed In Earlier 3GPP Generations And Expected In 5G': 1})
+tactic links 271
+segments Counter({'RAN': 58, 'Control Plane': 55, 'User Plane': 36, 'O-RAN': 32, 'OA&M': 28, 'Virtualization': 26, 'Roaming': 23, 'UE': 17, 'Network Slice': 10, 'Cloud Service Provider': 6, 'Physical & Environmental': 4, 'Supply Chain': 3, 'MEC': 3, 'ICAM': 3, 'Application Layer': 2})
+field / nonempty / rows / addendum rows / local / flat / added / summary / omitted / extra / affected IDs
+multiple addenda criticalassets local and pooled 71 163
+criticalassets 147 290 104 229 321 92 233 42 46 Counter({'FGT1565.002': 38, 'FGT1499': 29, 'FGT1040': 13, 'FGT1525': 9, 'FGT1499.002': 3})
+multiple addenda preconditions local and pooled 27 70
+preconditions 110 146 34 54 97 43 44 21 11 Counter({'FGT1565.002': 22, 'FGT1040': 9, 'FGT1499': 5, 'FGT1525': 4, 'FGT1499.002': 3})
+multiple addenda postconditions local and pooled 0 0
+postconditions 94 119 0 0 0 0 45 0 45 Counter()
+multiple addenda procedureexamples local and pooled 44 96
+procedureexamples 114 230 43 88 140 52 87 22 21 Counter({'FGT1565.002': 26, 'FGT1040': 17, 'FGT1499': 5, 'FGT1525': 3, 'FGT1499.002': 1})
+multiple addenda detections local and pooled 70 127
+detections 144 378 130 269 326 57 281 25 37 Counter({'FGT1040': 24, 'FGT1525': 15, 'FGT1565.002': 10, 'FGT1499': 5, 'FGT1499.002': 3})
+multiple addenda mitigations local and pooled 91 159
+mitigations 157 444 156 342 410 68 332 39 29 Counter({'FGT1040': 29, 'FGT1565.002': 16, 'FGT1525': 11, 'FGT1499': 9, 'FGT1499.002': 3})
+references 161 474 168
+groups 35 41 26
+software 25 31 17
+campaigns 2 2 2
+all six 71
+both forms of guidance Counter({(True, True): 143, (False, False): 25, (False, True): 14, (True, False): 1})
+postconditions at technique level for records with addenda 14
+https://example.org/fight/ontology#hasDetectionComponent 506
+https://example.org/fight/ontology#hasRecommendedMitigation 596
+https://example.org/fight/ontology#hasTechniqueUser 119
+conditions.rq 15
+  FGT1210
+  FGT1499
+  FGT1557.002
+  FGT1600.501
+  FGT1642.501
+  FGT1642.502
+  FGT1642.503
+  FGT5009.001
+  FGT5009.002
+  FGT5018.002
+  FGT5024
+  FGT5032.002
+  FGT5032.003
+  FGT5034
+  FGT5034.001
+gap.rq 1
+  FGT1498.504
+repeated.rq 2
+  FGT5018 FGM5005 4
+  FGT5018.001 FGM5005 2
+reverse.rq 4
+  FGT1059 OA&M
+  FGT1059 Virtualization
+  FGT1499 O-RAN
+  FGT1499.002 Control Plane
+scope.rq 3
+  Control Plane UDM and SIDF resources FGDS5017.004 FGM5509
+  RAN gNB FGDS5017.003 FGM5021
+  UE gNB FGDS5017.003 FGM5021

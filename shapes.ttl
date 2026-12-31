@@ -1,0 +1,25 @@
+@prefix fg: <https://example.org/fight/ontology#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix test: <https://example.org/fight/test#> .
+test:Technique a sh:NodeShape ; sh:targetClass fg:Technique ;
+ sh:property [ sh:path fg:identifier ; sh:minCount 1 ; sh:maxCount 1 ] ;
+ sh:property [ sh:path fg:hasTactic ; sh:minCount 1 ; sh:class fg:Tactic ] ;
+ sh:property [ sh:path fg:hasStatus ; sh:minCount 1 ; sh:maxCount 1 ; sh:class fg:EvidenceStatus ] .
+test:Sub a sh:NodeShape ; sh:targetClass fg:SubTechnique ;
+ sh:property [ sh:path fg:subTechniqueOf ; sh:minCount 1 ; sh:maxCount 1 ; sh:class fg:Technique ] .
+test:Addendum a sh:NodeShape ; sh:targetClass fg:Addendum ;
+ sh:property [ sh:path fg:addendumOf ; sh:minCount 1 ; sh:maxCount 1 ; sh:class fg:Technique ] .
+test:Component a sh:NodeShape ; sh:targetClass fg:DataComponent ;
+ sh:property [ sh:path fg:componentOf ; sh:minCount 1 ; sh:maxCount 1 ; sh:class fg:DataSource ] .
+test:DetectionGuidance a sh:NodeShape ; sh:targetClass fg:DetectionGuidance ;
+ sh:property [ sh:path [ sh:inversePath fg:hasDetectionGuidance ] ; sh:minCount 1 ; sh:maxCount 1 ; sh:class fg:TechniqueContext ] ;
+ sh:property [ sh:path fg:usesDataComponent ; sh:minCount 1 ; sh:maxCount 1 ; sh:class fg:DataComponent ] ;
+ sh:property [ sh:path fg:detectionText ; sh:minCount 1 ; sh:maxCount 1 ; sh:minLength 1 ] .
+test:MitigationGuidance a sh:NodeShape ; sh:targetClass fg:MitigationGuidance ;
+ sh:property [ sh:path [ sh:inversePath fg:hasMitigationGuidance ] ; sh:minCount 1 ; sh:maxCount 1 ; sh:class fg:TechniqueContext ] ;
+ sh:property [ sh:path fg:recommendsMitigation ; sh:minCount 1 ; sh:maxCount 1 ; sh:class fg:Mitigation ] ;
+ sh:property [ sh:path fg:mitigationText ; sh:minCount 1 ; sh:maxCount 1 ; sh:minLength 1 ] .
+test:TechniqueUse a sh:NodeShape ; sh:targetClass fg:TechniqueUse ;
+ sh:property [ sh:path [ sh:inversePath fg:hasUse ] ; sh:minCount 1 ; sh:maxCount 1 ; sh:class fg:TechniqueContext ] ;
+ sh:property [ sh:path fg:usedBy ; sh:minCount 1 ; sh:maxCount 1 ; sh:class fg:TechniqueUser ] ;
+ sh:property [ sh:path fg:useText ; sh:minCount 1 ; sh:maxCount 1 ; sh:minLength 1 ] .

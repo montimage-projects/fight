@@ -1,0 +1,6 @@
+PREFIX fg: <https://example.org/fight/ontology#>
+SELECT ?id ?mid (COUNT(DISTINCT ?g) AS ?n) WHERE {
+ ?t a fg:Technique . ?t fg:identifier ?id .
+ ?t fg:hasMitigationGuidance ?g .
+ ?g fg:recommendsMitigation/fg:identifier ?mid .
+} GROUP BY ?id ?mid HAVING(COUNT(DISTINCT ?g)>1) ORDER BY ?id

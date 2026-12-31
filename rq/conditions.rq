@@ -1,0 +1,10 @@
+PREFIX fg: <https://example.org/fight/ontology#>
+SELECT DISTINCT ?id WHERE {
+ ?t a fg:Technique . ?t fg:identifier ?id .
+ ?t fg:inSegment/fg:name "O-RAN" .
+ ?t fg:hasPrecondition ?p . ?t fg:hasPostcondition ?q .
+ ?t fg:hasProcedureExample ?e .
+ ?t fg:hasCriticalAsset ?asset .
+ ?t fg:hasDetectionGuidance ?d .
+ ?t fg:hasMitigationGuidance ?m .
+} ORDER BY ?id

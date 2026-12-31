@@ -1,0 +1,106 @@
+@prefix fg: <https://example.org/fight/ontology#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://example.org/fight/ontology> a owl:Ontology ;
+    owl:versionInfo "1.0" ;
+    rdfs:label "Proposed ontology for the MITRE FiGHT YAML matrix"@en ;
+    rdfs:seeAlso <https://github.com/mitre/FiGHT/blob/main/fight.yaml> ;
+    rdfs:comment "Independent proposal. Replace the example.org namespaces consistently before publishing. The ontology describes catalogue knowledge. A detection recommendation is not an incident observation."@en .
+
+# Catalogue entities have source identifiers. Local descriptions are scoped to a context.
+fg:Matrix a owl:Class .
+fg:CatalogEntry a owl:Class .
+fg:Tactic a owl:Class ; rdfs:subClassOf fg:CatalogEntry .
+fg:TechniqueContext a owl:Class ;
+    rdfs:comment "A technique record or one particular addendum. Guidance belongs to the context where it was stated."@en .
+fg:Technique a owl:Class ; rdfs:subClassOf fg:CatalogEntry, fg:TechniqueContext ;
+    owl:disjointWith fg:Addendum .
+fg:SubTechnique a owl:Class ; rdfs:subClassOf fg:Technique,
+    [ a owl:Restriction ; owl:onProperty fg:subTechniqueOf ; owl:cardinality "1"^^xsd:nonNegativeInteger ] .
+fg:Addendum a owl:Class ; rdfs:subClassOf fg:TechniqueContext,
+    [ a owl:Restriction ; owl:onProperty fg:addendumOf ; owl:cardinality "1"^^xsd:nonNegativeInteger ] .
+fg:TechniqueUser a owl:Class ; rdfs:subClassOf fg:CatalogEntry ;
+    rdfs:comment "A group, campaign or software entry for which FiGHT describes use of a technique."@en .
+fg:ThreatGroup a owl:Class ; rdfs:subClassOf fg:TechniqueUser .
+fg:Campaign a owl:Class ; rdfs:subClassOf fg:TechniqueUser .
+fg:Software a owl:Class ; rdfs:subClassOf fg:TechniqueUser .
+fg:Mitigation a owl:Class ; rdfs:subClassOf fg:CatalogEntry .
+fg:DataSource a owl:Class ; rdfs:subClassOf fg:CatalogEntry ; owl:disjointWith fg:DataComponent .
+fg:DataComponent a owl:Class ; rdfs:subClassOf fg:CatalogEntry,
+    [ a owl:Restriction ; owl:onProperty fg:componentOf ; owl:cardinality "1"^^xsd:nonNegativeInteger ] .
+fg:CaseStudy a owl:Class ; rdfs:comment "Reserved for the currently empty case-studies collection."@en .
+
+# Terms and descriptions
+fg:ArchitectureSegment a owl:Class .
+fg:Platform a owl:Class .
+fg:EvidenceStatus a owl:Class ;
+    rdfs:comment "The catalogue's evidence about a technique. Retain any qualification about generation or environment."@en .
+fg:CriticalAsset a owl:Class ; rdfs:comment "An asset description in the catalogue, not a particular deployed asset."@en .
+fg:Condition a owl:Class ; rdfs:comment "A condition takes its role from the precondition or postcondition link."@en .
+fg:ProcedureExample a owl:Class .
+fg:Reference a owl:Class .
+
+# Qualified relationships retain separate text for each YAML list item.
+fg:DetectionGuidance a owl:Class ; rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty fg:usesDataComponent ; owl:cardinality "1"^^xsd:nonNegativeInteger ] .
+fg:MitigationGuidance a owl:Class ; rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty fg:recommendsMitigation ; owl:cardinality "1"^^xsd:nonNegativeInteger ] .
+fg:TechniqueUse a owl:Class ; rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty fg:usedBy ; owl:cardinality "1"^^xsd:nonNegativeInteger ] .
+
+# Object properties
+fg:hasEntry a owl:ObjectProperty ; rdfs:domain fg:Matrix ; rdfs:range fg:CatalogEntry .
+fg:hasCaseStudy a owl:ObjectProperty ; rdfs:domain fg:Matrix ; rdfs:range fg:CaseStudy .
+fg:hasTactic a owl:ObjectProperty ; rdfs:domain fg:Technique ; rdfs:range fg:Tactic .
+fg:subTechniqueOf a owl:ObjectProperty ; rdfs:domain fg:SubTechnique ; rdfs:range fg:Technique .
+fg:hasAddendum a owl:ObjectProperty ; rdfs:domain fg:Technique ; rdfs:range fg:Addendum ; owl:inverseOf fg:addendumOf .
+fg:addendumOf a owl:ObjectProperty ; rdfs:domain fg:Addendum ; rdfs:range fg:Technique .
+fg:hasStatus a owl:ObjectProperty ; rdfs:domain fg:Technique ; rdfs:range fg:EvidenceStatus .
+fg:inSegment a owl:ObjectProperty ; rdfs:domain fg:TechniqueContext ; rdfs:range fg:ArchitectureSegment .
+fg:appliesToPlatform a owl:ObjectProperty ; rdfs:domain fg:TechniqueContext ; rdfs:range fg:Platform .
+fg:hasCriticalAsset a owl:ObjectProperty ; rdfs:domain fg:TechniqueContext ; rdfs:range fg:CriticalAsset .
+fg:hasPrecondition a owl:ObjectProperty ; rdfs:domain fg:TechniqueContext ; rdfs:range fg:Condition .
+fg:hasPostcondition a owl:ObjectProperty ; rdfs:domain fg:TechniqueContext ; rdfs:range fg:Condition .
+fg:hasProcedureExample a owl:ObjectProperty ; rdfs:domain fg:TechniqueContext ; rdfs:range fg:ProcedureExample .
+fg:cites a owl:ObjectProperty ; rdfs:domain fg:TechniqueContext ; rdfs:range fg:Reference .
+fg:componentOf a owl:ObjectProperty ; rdfs:domain fg:DataComponent ; rdfs:range fg:DataSource .
+fg:hasDetectionGuidance a owl:ObjectProperty ; rdfs:domain fg:TechniqueContext ; rdfs:range fg:DetectionGuidance .
+fg:usesDataComponent a owl:ObjectProperty ; rdfs:domain fg:DetectionGuidance ; rdfs:range fg:DataComponent .
+fg:hasMitigationGuidance a owl:ObjectProperty ; rdfs:domain fg:TechniqueContext ; rdfs:range fg:MitigationGuidance .
+fg:recommendsMitigation a owl:ObjectProperty ; rdfs:domain fg:MitigationGuidance ; rdfs:range fg:Mitigation .
+fg:hasUse a owl:ObjectProperty ; rdfs:domain fg:TechniqueContext ; rdfs:range fg:TechniqueUse .
+fg:usedBy a owl:ObjectProperty ; rdfs:domain fg:TechniqueUse ; rdfs:range fg:TechniqueUser .
+
+# Derived shortcuts. No propagation from parent to child or from addendum to technique.
+fg:hasDetectionComponent a owl:ObjectProperty ; rdfs:domain fg:TechniqueContext ; rdfs:range fg:DataComponent ;
+    owl:propertyChainAxiom ( fg:hasDetectionGuidance fg:usesDataComponent ) .
+fg:hasRecommendedMitigation a owl:ObjectProperty ; rdfs:domain fg:TechniqueContext ; rdfs:range fg:Mitigation ;
+    owl:propertyChainAxiom ( fg:hasMitigationGuidance fg:recommendsMitigation ) .
+fg:hasTechniqueUser a owl:ObjectProperty ; rdfs:domain fg:TechniqueContext ; rdfs:range fg:TechniqueUser ;
+    owl:propertyChainAxiom ( fg:hasUse fg:usedBy ) ; owl:inverseOf fg:usesTechniqueContext .
+fg:usesTechniqueContext a owl:ObjectProperty ; rdfs:domain fg:TechniqueUser ; rdfs:range fg:TechniqueContext .
+
+# Literal properties. A missing value is unknown. A literal such as "None" is explicit source text.
+fg:identifier a owl:DatatypeProperty ; rdfs:range xsd:string .
+fg:name a owl:DatatypeProperty ; rdfs:range xsd:string .
+fg:description a owl:DatatypeProperty ; rdfs:range xsd:string .
+fg:sourceSHA256 a owl:DatatypeProperty ; rdfs:domain fg:Matrix ; rdfs:range xsd:string .
+fg:objectType a owl:DatatypeProperty ; rdfs:domain fg:CatalogEntry ; rdfs:range xsd:string .
+fg:version a owl:DatatypeProperty ; rdfs:domain fg:CatalogEntry ; rdfs:range xsd:string .
+fg:firstSeen a owl:DatatypeProperty ; rdfs:domain fg:Campaign ; rdfs:range xsd:string .
+fg:lastSeen a owl:DatatypeProperty ; rdfs:domain fg:Campaign ; rdfs:range xsd:string .
+fg:summary a owl:DatatypeProperty ; rdfs:domain fg:Technique ; rdfs:range xsd:string .
+fg:typeCode a owl:DatatypeProperty ; rdfs:domain fg:Technique ; rdfs:range xsd:string .
+fg:statusText a owl:DatatypeProperty ; rdfs:domain fg:Technique ; rdfs:range xsd:string .
+fg:accessRequired a owl:DatatypeProperty ; rdfs:domain fg:TechniqueContext ; rdfs:range xsd:string .
+fg:segmentText a owl:DatatypeProperty ; rdfs:domain fg:TechniqueContext ; rdfs:range xsd:string .
+fg:platformText a owl:DatatypeProperty ; rdfs:domain fg:TechniqueContext ; rdfs:range xsd:string .
+fg:rawAddendum a owl:DatatypeProperty ; rdfs:domain fg:Addendum ; rdfs:range xsd:string .
+fg:detectionText a owl:DatatypeProperty ; rdfs:domain fg:DetectionGuidance ; rdfs:range xsd:string .
+fg:mitigationText a owl:DatatypeProperty ; rdfs:domain fg:MitigationGuidance ; rdfs:range xsd:string .
+fg:useText a owl:DatatypeProperty ; rdfs:domain fg:TechniqueUse ; rdfs:range xsd:string .
+fg:citationText a owl:DatatypeProperty ; rdfs:domain fg:Reference ; rdfs:range xsd:string .
+fg:sourcePath a owl:DatatypeProperty ; rdfs:range xsd:string ;
+    rdfs:comment "Zero-based JSON Pointer into the parsed YAML document."@en .

@@ -1,0 +1,6 @@
+PREFIX fg: <https://example.org/fight/ontology#>
+SELECT DISTINCT ?id WHERE {
+ ?t a fg:Technique . ?t fg:identifier ?id .
+ ?t fg:hasDetectionGuidance ?d .
+ FILTER NOT EXISTS { ?t fg:hasMitigationGuidance ?m }
+}
